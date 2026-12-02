@@ -17,8 +17,9 @@ describe('AI 分析与预警闭环', () => {
     assert.ok(chain.diagnoses.length > 0)
     assert.ok(chain.predictions.length > 0)
     assert.ok(chain.alerts.length > 0)
-    assert.ok(chain.workOrders.length > 0)
-    assert.ok(chain.systemScores.length >= 5)
+    assert.equal(chain.workOrders.length, 0)
+    assert.ok(chain.systemScores.length >= 6)
+    assert.ok(chain.systemScores.some((item) => item.name === '行动系统'))
     assert.ok(chain.evidence.length >= 3)
     assert.ok(chain.modelRun?.isMock)
     assert.ok(chain.diagnoses.every((item) => item.vehicleId === vehicle.id))
@@ -30,29 +31,39 @@ describe('AI 分析与预警闭环', () => {
     assert.deepEqual(buildAiDecisionChain(dataset, vehicle.id), buildAiDecisionChain(dataset, vehicle.id))
   })
 
-  it('确认预警时同步推进关联维修工单且不改动原数据', () => {
-    const alert = dataset.alerts.find((item) => item.status === '待确认')
+  it('确认预警时生成待派发工单且不改动原数据', () => {
+    const alert = dataset.alerts.find((item) => item.vehicleId === vehicle.id && item.status === '待确认')
     assert.ok(alert)
-    const originalOrder = dataset.workOrders.find((item) => item.alertId === alert.id)
-    assert.ok(originalOrder)
+    assert.equal(dataset.workOrders.find((item) => item.alertId === alert.id), undefined)
 
     const next = advanceAlertWorkflow(dataset, alert.id)
     const nextAlert = next.alerts.find((item) => item.id === alert.id)
     const nextOrder = next.workOrders.find((item) => item.alertId === alert.id)
 
     assert.equal(nextAlert?.status, '处置中')
-    assert.equal(nextOrder?.status, '执行中')
+    assert.equal(nextOrder?.status, '待派发')
     assert.equal(alert.status, '待确认')
-    assert.equal(originalOrder.status, '待派发')
+    assert.equal(next.auditEvents[0]?.action, '确认预警')
   })
 
-  it('处置完成后关闭预警并完成关联工单', () => {
-    const alert = dataset.alerts.find((item) => item.status === '处置中')
+  it('没有人工结论时不能直接关闭预警', () => {
+    const alert = dataset.alerts.find((item) => item.vehicleId === vehicle.id && item.status === '待确认')
     assert.ok(alert)
+    const confirmed = advanceAlertWorkflow(dataset, alert.id)
+    const again = advanceAlertWorkflow(confirmed, alert.id)
 
-    const next = advanceAlertWorkflow(dataset, alert.id)
+    assert.equal(again.alerts.find((item) => item.id === alert.id)?.status, '处置中')
+    assert.equal(again.workOrders.find((item) => item.alertId === alert.id)?.status, '待派发')
+  })
 
-    assert.equal(next.alerts.find((item) => item.id === alert.id)?.status, '已关闭')
-    assert.equal(next.workOrders.find((item) => item.alertId === alert.id)?.status, '已完成')
+  it('紧急预警没有再次确认时保持打开', () => {
+    const alert = dataset.alerts.find((item) => item.level === '紧急')
+    assert.ok(alert)
+    const confirmed = advanceAlertWorkflow(dataset, alert.id)
+    const closed = advanceAlertWorkflow(confirmed, alert.id, { conclusion: '人工关闭' })
+
+    assert.equal(closed.alerts.find((item) => item.id === alert.id)?.status, '处置中')
+    const finished = advanceAlertWorkflow(confirmed, alert.id, { conclusion: '人工关闭', confirmed: true })
+    assert.equal(finished.alerts.find((item) => item.id === alert.id)?.status, '已关闭')
   })
 })

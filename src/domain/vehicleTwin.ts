@@ -38,7 +38,7 @@ const assemblySeeds: Array<{
   { id: 'hull', name: '车体总成', description: '承载动力、电气及传动系统', systemNames: ['动力系统', '传动系统', '电气系统'], parts: ['上车体', '底盘', '动力舱'], componentKeywords: ['发动机', '变速箱', '蓄电池'] },
   { id: 'turret', name: '炮塔总成', description: '回转结构与液压执行机构', systemNames: ['液压系统', '电气系统'], parts: ['炮塔座圈', '炮塔壳体', '顶盖'], componentKeywords: ['液压泵', '蓄电池'] },
   { id: 'weapon', name: '火炮总成', description: '炮管、制退器与连接机构', systemNames: ['液压系统'], parts: ['炮管', '炮口制退器', '连接轴'], componentKeywords: ['液压泵'] },
-  { id: 'running', name: '行走机构', description: '履带、主动轮与负重轮组', systemNames: ['行走系统', '传动系统'], parts: ['履带', '负重轮', '主动轮'], componentKeywords: ['负重轮轴承', '变速箱'] },
+  { id: 'running', name: '行走机构', description: '履带、主动轮与负重轮组', systemNames: ['行动系统', '传动系统'], parts: ['履带', '负重轮', '主动轮'], componentKeywords: ['负重轮轴承', '变速箱'] },
 ]
 
 function includesAny(value: string, keywords: string[]) {
@@ -52,11 +52,8 @@ export function buildTwinAssemblies(chain: AiDecisionChain): TwinAssembly[] {
       .filter((item): item is SystemScore => Boolean(item))
     const weakest = [...systems].sort((a, b) => a.score - b.score)[0]
     const diagnosis = chain.diagnoses.find((item) => includesAny(item.componentName, seed.componentKeywords))
-      ?? chain.diagnoses[index % Math.max(chain.diagnoses.length, 1)]
-    const alert = chain.alerts.find((item) => includesAny(item.title, seed.componentKeywords))
-      ?? chain.alerts[index % Math.max(chain.alerts.length, 1)]
+    const alert = chain.alerts.find((item) => includesAny(`${item.title}${item.componentName}`, seed.componentKeywords))
     const workOrder = chain.workOrders.find((item) => item.alertId === alert?.id)
-      ?? chain.workOrders[index % Math.max(chain.workOrders.length, 1)]
 
     return {
       id: seed.id,

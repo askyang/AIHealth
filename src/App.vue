@@ -1,7 +1,37 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router'
+import { computed } from 'vue'
+import { RouterLink, RouterView, useRouter } from 'vue-router'
 
+import { rolePaths } from './domain/access'
+import { demoGuideSteps } from './domain/demoGuide'
 import { moduleRoutes } from './router'
+import { useDemoStore } from './stores/demo'
+
+const store = useDemoStore()
+const router = useRouter()
+const menus = computed(() => {
+  const allowed = new Set(rolePaths[store.role])
+  return [
+    { path: '/', label: '综合态势', step: '00' },
+    { path: '/equipment', label: '装备档案', step: '01' },
+    ...moduleRoutes,
+  ].filter((item) => allowed.has(item.path))
+})
+const guideStep = computed(() => demoGuideSteps[store.guideIndex])
+
+function onAccountChange(event: Event) {
+  store.selectAccount((event.target as HTMLSelectElement).value)
+}
+
+function beginGuide() {
+  const path = store.startGuide()
+  router.push(path)
+}
+
+function continueGuide() {
+  const path = store.nextGuide()
+  if (path) router.push(path)
+}
 </script>
 
 <template>
@@ -13,9 +43,7 @@ import { moduleRoutes } from './router'
       </RouterLink>
 
       <nav class="main-nav" aria-label="主导航">
-        <RouterLink to="/"><span>00</span>综合态势</RouterLink>
-        <RouterLink to="/equipment"><span>01</span>装备档案</RouterLink>
-        <RouterLink v-for="item in moduleRoutes" :key="item.path" :to="item.path">
+        <RouterLink v-for="item in menus" :key="item.path" :to="item.path">
           <span>{{ item.step }}</span>{{ item.label }}
         </RouterLink>
       </nav>
@@ -34,13 +62,22 @@ import { moduleRoutes } from './router'
         </div>
         <div class="topbar-actions">
           <span class="system-badge"><span class="status-dot"></span>系统在线</span>
-          <span class="unit-chip">装备保障单位 · 管理机关</span>
-          <button class="avatar" type="button" aria-label="当前用户">指</button>
+          <label class="unit-chip">当前角色
+            <select :value="store.activeAccountId" aria-label="切换演示角色" @change="onAccountChange">
+              <option v-for="account in store.dataset.accounts" :key="account.id" :value="account.id">{{ account.role }} · {{ account.name }}</option>
+            </select>
+          </label>
+          <button class="avatar" type="button" @click="store.resetDemo()">重置</button>
         </div>
       </header>
+      <div v-if="store.guideActive" class="notice-strip">
+        <strong>完整演示 {{ store.guideIndex + 1 }}/{{ demoGuideSteps.length }}</strong>
+        <span>{{ guideStep.label }}</span>
+        <button type="button" @click="continueGuide">下一步</button>
+      </div>
 
       <main class="content"><RouterView /></main>
-      <footer class="app-footer">装备健康管理平台 · 内网业务系统 · 版本 3.2.6</footer>
+      <footer class="app-footer">装备健康管理平台 · 演示版 · Git 标签 v1.0</footer>
     </div>
   </div>
 </template>

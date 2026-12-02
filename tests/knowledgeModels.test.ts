@@ -44,11 +44,13 @@ describe('知识库与模型治理', () => {
     const beforePublished = dataset.modelArtifacts.find((item) => item.modelType === candidate.modelType && item.status === '已发布')
     assert.ok(beforePublished)
 
-    const next = publishModelVersion(dataset, candidate.id)
+    assert.equal(publishModelVersion(dataset, candidate.id), dataset)
+    const next = publishModelVersion(dataset, candidate.id, { confirmed: true })
 
     assert.equal(next.modelArtifacts.find((item) => item.id === candidate.id)?.status, '已发布')
     assert.equal(next.modelArtifacts.find((item) => item.id === beforePublished.id)?.status, '已归档')
     assert.equal(next.modelAuditEvents.length, dataset.modelAuditEvents.length + 1)
+    assert.equal(next.auditEvents[0]?.action, '发布模型')
   })
 
   it('可回滚到同类历史版本且形成回滚审计', () => {
@@ -57,7 +59,8 @@ describe('知识库与模型治理', () => {
     assert.ok(published)
     assert.ok(archived)
 
-    const next = rollbackModelVersion(dataset, archived.id)
+    assert.equal(rollbackModelVersion(dataset, archived.id), dataset)
+    const next = rollbackModelVersion(dataset, archived.id, { confirmed: true })
 
     assert.equal(next.modelArtifacts.find((item) => item.id === archived.id)?.status, '已发布')
     assert.equal(next.modelArtifacts.find((item) => item.id === published.id)?.status, '已归档')

@@ -1,3 +1,4 @@
+import { appendAudit } from './audit.ts'
 import type { DemoDataset, KnowledgeEntry } from './demo.ts'
 
 export interface GroundedAnswer {
@@ -33,25 +34,29 @@ export function answerKnowledgeQuestion(dataset: DemoDataset, question: string):
   }
 }
 
-export function publishModelVersion(dataset: DemoDataset, modelId: string): DemoDataset {
+export function publishModelVersion(dataset: DemoDataset, modelId: string, options?: { confirmed?: boolean; operator?: string }): DemoDataset {
   const target = dataset.modelArtifacts.find((item) => item.id === modelId)
   if (!target) throw new Error(`未找到模型：${modelId}`)
+  if (!options?.confirmed) return dataset
   if (target.status !== '候选') throw new Error('仅候选模型可以发布')
   if (!target.evaluationPassed || target.reviewedSampleCount < 20) throw new Error('评测未通过或已审核样本不足，禁止发布')
-  return {
+  const operator = options.operator ?? '系统管理员'
+  return appendAudit({
     ...dataset,
     modelArtifacts: dataset.modelArtifacts.map((item) => item.id === modelId ? { ...item, status: '已发布' } : item.modelType === target.modelType && item.status === '已发布' ? { ...item, status: '已归档' } : item),
-    modelAuditEvents: [...dataset.modelAuditEvents, { id: `AUD-MDL-${String(dataset.modelAuditEvents.length + 1).padStart(4, '0')}`, modelId, action: '发布', operator: '模型管理员', reason: '候选评测及样本门禁通过', createdAt: new Date(Date.UTC(2026, 11, 1, 8, dataset.modelAuditEvents.length)).toISOString() }],
-  }
+    modelAuditEvents: [...dataset.modelAuditEvents, { id: `AUD-MDL-${String(dataset.modelAuditEvents.length + 1).padStart(4, '0')}`, modelId, action: '发布', operator, reason: '候选评测及样本门禁通过，并完成再次确认', createdAt: new Date(Date.UTC(2026, 11, 1, 8, dataset.modelAuditEvents.length)).toISOString() }],
+  }, { action: '发布模型', operator, target: modelId })
 }
 
-export function rollbackModelVersion(dataset: DemoDataset, modelId: string): DemoDataset {
+export function rollbackModelVersion(dataset: DemoDataset, modelId: string, options?: { confirmed?: boolean; operator?: string }): DemoDataset {
   const target = dataset.modelArtifacts.find((item) => item.id === modelId)
   if (!target) throw new Error(`未找到模型：${modelId}`)
+  if (!options?.confirmed) return dataset
   if (target.status !== '已归档') throw new Error('仅可回滚到已归档版本')
-  return {
+  const operator = options.operator ?? '系统管理员'
+  return appendAudit({
     ...dataset,
     modelArtifacts: dataset.modelArtifacts.map((item) => item.id === modelId ? { ...item, status: '已发布' } : item.modelType === target.modelType && item.status === '已发布' ? { ...item, status: '已归档' } : item),
-    modelAuditEvents: [...dataset.modelAuditEvents, { id: `AUD-MDL-${String(dataset.modelAuditEvents.length + 1).padStart(4, '0')}`, modelId, action: '回滚', operator: '模型管理员', reason: '回滚到历史稳定版本', createdAt: new Date(Date.UTC(2026, 11, 1, 9, dataset.modelAuditEvents.length)).toISOString() }],
-  }
+    modelAuditEvents: [...dataset.modelAuditEvents, { id: `AUD-MDL-${String(dataset.modelAuditEvents.length + 1).padStart(4, '0')}`, modelId, action: '回滚', operator, reason: '回滚到历史稳定版本，并完成再次确认', createdAt: new Date(Date.UTC(2026, 11, 1, 9, dataset.modelAuditEvents.length)).toISOString() }],
+  }, { action: '回滚模型', operator, target: modelId })
 }

@@ -12,6 +12,7 @@ import MaintenanceView from '../views/MaintenanceView.vue'
 import KnowledgeView from '../views/KnowledgeView.vue'
 import ModelsView from '../views/ModelsView.vue'
 import PredictionView from '../views/PredictionView.vue'
+import ReportView from '../views/ReportView.vue'
 import SystemManagementView from '../views/SystemManagementView.vue'
 
 export const moduleRoutes = [
@@ -22,6 +23,7 @@ export const moduleRoutes = [
   { path: '/prediction', label: '寿命预测', step: '06' },
   { path: '/alerts', label: '预警中心', step: '07' },
   { path: '/maintenance', label: '维修保障', step: '08' },
+  { path: '/report', label: '健康分析报告', step: '12' },
   { path: '/knowledge', label: '知识中心', step: '09' },
   { path: '/models', label: '模型管理', step: '10' },
   { path: '/system', label: '系统管理', step: '11' },
@@ -39,10 +41,11 @@ export const router = createRouter({
     { path: '/prediction', name: 'prediction', component: PredictionView },
     { path: '/alerts', name: 'alerts', component: AlertsView },
     { path: '/maintenance', name: 'maintenance', component: MaintenanceView },
+    { path: '/report', name: 'report', component: ReportView },
     { path: '/knowledge', name: 'knowledge', component: KnowledgeView },
     { path: '/models', name: 'models', component: ModelsView },
     { path: '/system', name: 'system', component: SystemManagementView },
-    ...moduleRoutes.filter((item) => !['/data', '/monitoring', '/assessment', '/diagnosis', '/prediction', '/alerts', '/maintenance', '/knowledge', '/models', '/system'].includes(item.path)).map((item) => ({
+    ...moduleRoutes.filter((item) => !['/data', '/monitoring', '/assessment', '/diagnosis', '/prediction', '/alerts', '/maintenance', '/report', '/knowledge', '/models', '/system'].includes(item.path)).map((item) => ({
       path: item.path,
       component: ModulePlaceholderView,
       props: { title: item.label, step: item.step },

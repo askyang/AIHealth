@@ -8,13 +8,10 @@ const store = useDemoStore()
 const search = ref('')
 const filteredVehicles = computed(() => {
   const keyword = search.value.trim().toLowerCase()
-  if (!keyword) return store.dataset.vehicles
-  return store.dataset.vehicles.filter((vehicle) => `${vehicle.name}${vehicle.code}${vehicle.unitName}`.toLowerCase().includes(keyword))
+  const vehicles = store.visibleVehicles
+  if (!keyword) return vehicles
+  return vehicles.filter((vehicle) => `${vehicle.name}${vehicle.code}${vehicle.unitName}${vehicle.location}`.toLowerCase().includes(keyword))
 })
-
-function typeName(typeId: string) {
-  return store.dataset.vehicleTypes.find((item) => item.id === typeId)?.category ?? typeId
-}
 </script>
 
 <template>
@@ -29,13 +26,14 @@ function typeName(typeId: string) {
     <div class="equipment-layout">
       <div class="vehicle-table-wrap panel">
         <table class="vehicle-table">
-          <thead><tr><th>装备</th><th>车型</th><th>单位</th><th>状态</th><th>健康度</th></tr></thead>
+          <thead><tr><th>装备</th><th>车型</th><th>单位</th><th>位置</th><th>状态</th><th>健康度</th><th>报告</th></tr></thead>
           <tbody>
             <tr v-for="vehicle in filteredVehicles" :key="vehicle.id" :class="{ selected: store.selectedVehicleId === vehicle.id }" @click="store.selectVehicle(vehicle.id)">
               <td><strong>{{ vehicle.name }}</strong><small>{{ vehicle.code }}</small></td>
-              <td>{{ typeName(vehicle.typeId) }}</td><td>{{ vehicle.unitName }}</td>
+              <td>{{ vehicle.categoryLabel }}</td><td>{{ vehicle.unitName }}</td><td>{{ vehicle.location }}</td>
               <td><span class="state-chip">{{ vehicle.status }}</span></td>
               <td><span :class="`level level-${vehicle.healthLevel.toLowerCase()}`">{{ vehicle.healthLevel }}</span><strong>{{ vehicle.healthScore }}</strong></td>
+              <td><RouterLink to="/report" @click="store.selectVehicle(vehicle.id)">报告</RouterLink></td>
             </tr>
           </tbody>
         </table>
@@ -44,8 +42,8 @@ function typeName(typeId: string) {
       <aside v-if="store.selectedVehicle" class="vehicle-detail panel">
         <span class="panel-kicker">当前装备</span><h2>{{ store.selectedVehicle.name }}</h2><p>{{ store.selectedVehicle.code }}</p>
         <div class="detail-score"><span :class="`level level-${store.selectedVehicle.healthLevel.toLowerCase()}`">{{ store.selectedVehicle.healthLevel }}</span><strong>{{ store.selectedVehicle.healthScore }}</strong><small>当前健康度</small></div>
-        <dl><div><dt>装备类型</dt><dd>{{ typeName(store.selectedVehicle.typeId) }}</dd></div><div><dt>所属单位</dt><dd>{{ store.selectedVehicle.unitName }}</dd></div><div><dt>运行状态</dt><dd>{{ store.selectedVehicle.status }}</dd></div><div><dt>关联数据</dt><dd>{{ store.dataset.dataBatches.filter((item) => item.vehicleId === store.selectedVehicle?.id).length }} 批</dd></div></dl>
-        <RouterLink class="secondary-button" to="/data">查看该装备数据 →</RouterLink>
+        <dl><div><dt>装备类别</dt><dd>{{ store.selectedVehicle.categoryLabel }}</dd></div><div><dt>位置</dt><dd>{{ store.selectedVehicle.location }}</dd></div><div><dt>任务环境</dt><dd>{{ store.selectedVehicle.taskEnvironment }}</dd></div><div><dt>所属单位</dt><dd>{{ store.selectedVehicle.unitName }}</dd></div><div><dt>运行状态</dt><dd>{{ store.selectedVehicle.status }}</dd></div><div><dt>关联数据</dt><dd>{{ store.dataset.dataBatches.filter((item) => item.vehicleId === store.selectedVehicle?.id).length }} 批</dd></div></dl>
+        <RouterLink class="secondary-button" to="/report">查看健康分析报告 →</RouterLink>
       </aside>
     </div>
   </section>

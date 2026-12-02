@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import { generateDemoDataset } from '../src/data/generateDemoDataset.ts'
-import { buildAiDecisionChain } from '../src/domain/aiAnalysis.ts'
+import { advanceAlertWorkflow, buildAiDecisionChain } from '../src/domain/aiAnalysis.ts'
 import { buildTwinAssemblies, defaultVehicleModelSource } from '../src/domain/vehicleTwin.ts'
 
 describe('装甲车辆数字孪生部件映射', () => {
@@ -16,14 +16,18 @@ describe('装甲车辆数字孪生部件映射', () => {
     assert.ok(assemblies.every((item) => item.systems.length > 0))
   })
 
-  it('每个总成都能追溯监测、AI诊断、预警和维修工单', () => {
-    for (const assembly of assemblies) {
-      assert.ok(assembly.monitoring.length > 0)
-      assert.ok(assembly.diagnosis)
-      assert.ok(assembly.alert)
-      assert.ok(assembly.workOrder)
-      assert.equal(assembly.vehicleId, chain.vehicle.id)
-    }
+  it('行走机构追溯轴承诊断和预警，工单在确认后才出现', () => {
+    const running = assemblies.find((item) => item.id === 'running')
+    assert.ok(running)
+    assert.ok(running.monitoring.length > 0)
+    assert.ok(running.diagnosis)
+    assert.ok(running.alert)
+    assert.equal(running.workOrder, undefined)
+    assert.equal(running.vehicleId, chain.vehicle.id)
+    const next = advanceAlertWorkflow(dataset, running.alert.id)
+    const after = buildTwinAssemblies(buildAiDecisionChain(next, dataset.vehicles[0].id)).find((item) => item.id === 'running')
+    assert.ok(after?.workOrder)
+    assert.equal(after.workOrder.alertId, running.alert.id)
   })
 
   it('总成状态由关联分系统的最低健康度决定', () => {

@@ -1,3 +1,4 @@
+import { appendAudit } from './audit.ts'
 import type {
   Alert,
   Assessment,
@@ -5,6 +6,7 @@ import type {
   Diagnosis,
   ModelRun,
   Prediction,
+  RepairTiming,
   Vehicle,
   WorkOrder,
 } from './demo.ts'
@@ -29,14 +31,6 @@ export interface AiDecisionChain {
   conclusion: string
 }
 
-const systemOffsets = [
-  ['动力系统', 4, 12],
-  ['传动系统', -8, 24],
-  ['行走系统', -12, 31],
-  ['电气系统', 7, 9],
-  ['液压系统', 1, 16],
-] as const
-
 function scoreStatus(score: number): SystemScore['status'] {
   if (score >= 80) return '良好'
   if (score >= 65) return '关注'
@@ -55,15 +49,16 @@ export function buildAiDecisionChain(dataset: DemoDataset, vehicleId: string): A
   const alerts = dataset.alerts.filter((item) => item.vehicleId === vehicleId)
   const alertIds = new Set(alerts.map((item) => item.id))
   const workOrders = dataset.workOrders.filter((item) => alertIds.has(item.alertId))
-  const baseScore = assessment?.score ?? vehicle.healthScore
-  const systemScores = systemOffsets.map(([name, offset, contribution]) => {
-    const score = Math.max(45, Math.min(99, Math.round((baseScore + offset) * 10) / 10))
-    return { name, score, contribution, status: scoreStatus(score) }
-  })
+  const systemScores = (assessment?.subsystemScores ?? []).map((item) => ({
+    name: item.name,
+    score: item.score,
+    contribution: item.contribution,
+    status: scoreStatus(item.score),
+  }))
   const weakest = [...systemScores].sort((a, b) => a.score - b.score)[0]
   const evidence = [
-    ...(modelRun?.evidence ?? []),
-    `${weakest.name}健康度 ${weakest.score} 分，为当前最低项`,
+    ...(assessment?.factors.map((item) => `${item.name}风险贡献 ${item.contribution}`) ?? []),
+    weakest ? `${weakest.name}健康度 ${weakest.score} 分，为当前最低项` : '分系统评分尚未生成',
     diagnoses[0]?.conclusion ?? '当前未发现明确故障征兆',
   ]
 
@@ -77,22 +72,45 @@ export function buildAiDecisionChain(dataset: DemoDataset, vehicleId: string): A
     workOrders,
     systemScores,
     evidence,
-    conclusion: `${vehicle.name}整体健康等级 ${assessment?.level ?? vehicle.healthLevel}，${weakest.name}为主要风险贡献项。`,
+    conclusion: `${vehicle.name}整体健康等级 ${assessment?.level ?? vehicle.healthLevel}，${weakest?.name ?? '分系统'}为主要风险贡献项。`,
   }
 }
 
-export function advanceAlertWorkflow(dataset: DemoDataset, alertId: string): DemoDataset {
+function repairTiming(level: Alert['level']): RepairTiming {
+  if (level === '紧急') return '立即'
+  if (level === '警告') return '任务间隙'
+  return '计划修理'
+}
+
+export function advanceAlertWorkflow(dataset: DemoDataset, alertId: string, options?: { conclusion?: string; confirmed?: boolean; operator?: string }): DemoDataset {
   const alert = dataset.alerts.find((item) => item.id === alertId)
-  if (!alert) throw new Error(`未找到预警：${alertId}`)
+  if (!alert || alert.status === '已关闭') throw new Error(`未找到可处置预警：${alertId}`)
+  const operator = options?.operator ?? '演示账号'
 
-  const nextAlertStatus = alert.status === '待确认' ? '处置中' : alert.status === '处置中' ? '已关闭' : '已关闭'
-  const nextOrderStatus = nextAlertStatus === '处置中' ? '执行中' : '已完成'
-
-  return {
-    ...dataset,
-    alerts: dataset.alerts.map((item) => item.id === alertId ? { ...item, status: nextAlertStatus } : item),
-    workOrders: dataset.workOrders.map((item) =>
-      item.alertId === alertId ? { ...item, status: nextOrderStatus } : item,
-    ),
+  if (alert.status === '待确认') {
+    const order: WorkOrder = {
+      id: `WO-${String(dataset.workOrders.length + 1).padStart(4, '0')}`,
+      vehicleId: alert.vehicleId,
+      alertId: alert.id,
+      title: `检查${alert.componentName}`,
+      status: '待派发',
+      componentId: alert.componentId,
+      componentName: alert.componentName,
+      timing: repairTiming(alert.level),
+    }
+    return appendAudit({
+      ...dataset,
+      alerts: dataset.alerts.map((item) => item.id === alertId ? { ...item, status: '处置中' } : item),
+      workOrders: [...dataset.workOrders, order],
+    }, { action: '确认预警', operator, target: alert.id })
   }
+
+  const conclusion = options?.conclusion?.trim() ?? ''
+  const completedOrder = dataset.workOrders.some((item) => item.alertId === alert.id && item.status === '已完成')
+  if (!conclusion && !completedOrder) return dataset
+  if (alert.level === '紧急' && !options?.confirmed) return dataset
+  return appendAudit({
+    ...dataset,
+    alerts: dataset.alerts.map((item) => item.id === alertId ? { ...item, status: '已关闭' } : item),
+  }, { action: '关闭预警', operator, target: `${alert.id}${conclusion ? `：${conclusion}` : ''}` })
 }
