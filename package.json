@@ -1,15 +1,18 @@
 {
   "name": "aihealth-demo",
+  "productName": "AIHealth装备健康管理系统",
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "main": "electron/main.cjs",
   "engines": {
     "node": ">=24.0.0"
   },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "/usr/local/bin/node --experimental-strip-types --test tests/*.test.ts"
+    "test": "/usr/local/bin/node --experimental-strip-types --test tests/*.test.ts",
+    "package:windows": "npm run build && electron-packager . AIHealth --platform=win32 --arch=x64 --out=release --overwrite --asar --prune=true --ignore=\"^/(src|tests|docx|release|node_modules|\\.git|\\.openai)(/|$)\""
   },
   "dependencies": {
     "pinia": "^4.1.0",
@@ -18,7 +21,9 @@
     "vue-router": "^5.6.0"
   },
   "devDependencies": {
+    "@electron/packager": "^19.0.1",
     "@vitejs/plugin-vue": "^6.0.11",
+    "electron": "^39.2.7",
     "typescript": "^6.0.3",
     "vite": "^8.4.0"
   }

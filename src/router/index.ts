@@ -1,4 +1,6 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router'
+
+import { historyModeForProtocol } from '../domain/desktopRuntime'
 
 import DashboardView from '../views/DashboardView.vue'
 import AlertsView from '../views/AlertsView.vue'
@@ -25,12 +27,12 @@ export const moduleRoutes = [
   { path: '/maintenance', label: '维修保障', step: '08' },
   { path: '/report', label: '健康分析报告', step: '12' },
   { path: '/knowledge', label: '知识中心', step: '09' },
-  { path: '/models', label: '模型管理', step: '10' },
+  { path: '/models', label: 'AI算法模型', step: '10' },
   { path: '/system', label: '系统管理', step: '11' },
 ]
 
 export const router = createRouter({
-  history: createWebHistory(),
+  history: historyModeForProtocol(window.location.protocol) === 'hash' ? createWebHashHistory() : createWebHistory(),
   routes: [
     { path: '/', name: 'dashboard', component: DashboardView },
     { path: '/equipment', name: 'equipment', component: EquipmentView },

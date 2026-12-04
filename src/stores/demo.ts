@@ -4,6 +4,7 @@ import { defineStore } from 'pinia'
 import { generateDemoDataset } from '../data/generateDemoDataset'
 import { visibleVehiclesFor } from '../domain/access'
 import { advanceAlertWorkflow } from '../domain/aiAnalysis'
+import { appendHealthSubmission, buildAlgorithmExperiment, type SampleDatasetId } from '../domain/algorithmCenter'
 import { demoGuideSteps } from '../domain/demoGuide'
 import { publishModelVersion, rollbackModelVersion } from '../domain/knowledgeModels'
 import { amendHealthReport, recordReportGenerated } from '../domain/healthReport'
@@ -90,6 +91,17 @@ export const useDemoStore = defineStore('demo', () => {
     dataset.value = applyDemoSettings(dataset.value, patch, activeAccount.value?.name ?? '系统管理员')
   }
 
+  function loadAlgorithmSample(sampleId: SampleDatasetId) {
+    const experiment = buildAlgorithmExperiment(dataset.value, sampleId)
+    selectedVehicleId.value = experiment.vehicleId
+    pendingSensitive.value = null
+    return experiment
+  }
+
+  function submitHealthReport(input: { vehicleId: string; symptom: string; reporter: string; modalities: Array<'人工记录' | '照片' | '声音'> }) {
+    dataset.value = appendHealthSubmission(dataset.value, input)
+  }
+
   function startGuide() {
     const agency = dataset.value.accounts.find((item) => item.role === '装备机关')
     if (agency) activeAccountId.value = agency.id
@@ -132,6 +144,6 @@ export const useDemoStore = defineStore('demo', () => {
 
   return {
     dataset, selectedVehicleId, selectedVehicle, openAlerts, activeMissions, averageHealth, activeAccountId, activeAccount, role, visibleVehicles,
-    guideActive, guideIndex, pendingSensitive, selectVehicle, selectAccount, advanceAlert, advanceMaintenance, publishModel, rollbackModel, saveSettings, recordReport, amendReport, startGuide, nextGuide, resetDemo,
+    guideActive, guideIndex, pendingSensitive, selectVehicle, selectAccount, advanceAlert, advanceMaintenance, publishModel, rollbackModel, saveSettings, loadAlgorithmSample, submitHealthReport, recordReport, amendReport, startGuide, nextGuide, resetDemo,
   }
 })

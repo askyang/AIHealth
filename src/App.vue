@@ -77,7 +77,7 @@ function continueGuide() {
       </div>
 
       <main class="content"><RouterView /></main>
-      <footer class="app-footer">装备健康管理平台 · 演示版 · Git 标签 v1.0</footer>
+      <footer class="app-footer">装备健康管理平台 · AI 算法演示版 · 本地基线 v1.1</footer>
     </div>
   </div>
 </template>
