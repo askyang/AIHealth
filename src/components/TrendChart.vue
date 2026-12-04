@@ -28,7 +28,7 @@ const geometry = computed(() => {
   <div class="trend-chart">
     <span class="axis-label axis-max">{{ geometry.max }}</span><span class="axis-label axis-min">{{ geometry.min }}</span>
     <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="振动烈度历史趋势">
-      <defs><linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#567b61" stop-opacity=".28"/><stop offset="1" stop-color="#567b61" stop-opacity="0"/></linearGradient></defs>
+      <defs><linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a6fa5" stop-opacity=".28"/><stop offset="1" stop-color="#4a6fa5" stop-opacity="0"/></linearGradient></defs>
       <line v-for="y in [8, 16, 24, 32]" :key="y" x1="0" :y1="y" x2="100" :y2="y" class="grid-line" />
       <line v-if="geometry.thresholdY !== null" x1="0" :y1="geometry.thresholdY" x2="100" :y2="geometry.thresholdY" class="threshold-line" />
       <polygon :points="geometry.area" fill="url(#trendFill)" />

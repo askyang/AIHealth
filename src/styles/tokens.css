@@ -1,18 +1,18 @@
 :root {
-  --color-bg: #e8ece9;
-  --color-surface: #fbfcfb;
-  --color-surface-muted: #f0f3f1;
-  --color-text: #14231c;
-  --color-text-soft: #5f6c65;
-  --color-border: #c8d0cb;
-  --color-primary: #214d3a;
-  --color-primary-strong: #123629;
-  --color-primary-soft: #dde8e1;
+  --color-bg: #e8ebf0;
+  --color-surface: #fbfcfe;
+  --color-surface-muted: #f0f3f7;
+  --color-text: #16202c;
+  --color-text-soft: #5c6a79;
+  --color-border: #c5cedb;
+  --color-primary: #1e4a75;
+  --color-primary-strong: #123a5e;
+  --color-primary-soft: #dbe5f0;
   --color-accent: #9a7a38;
   --color-success: #4f7a5d;
   --color-warning: #b27b33;
   --color-danger: #9a4b43;
-  --color-focus: #6d8e75;
+  --color-focus: #5f8cb5;
   --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
   --page-padding: 26px;
   --section-gap: 18px;
@@ -20,7 +20,7 @@
   --radius-sm: 2px;
   --radius-md: 3px;
   --radius-lg: 4px;
-  --shadow-card: 0 1px 2px rgb(18 42 31 / 5%), 0 8px 22px rgb(18 42 31 / 4%);
+  --shadow-card: 0 1px 2px rgb(22 36 55 / 5%), 0 8px 22px rgb(22 36 55 / 4%);
   --sidebar-width: 224px;
   --header-height: 68px;
 }
