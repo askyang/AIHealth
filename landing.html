@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIHealth 装备健康管理平台 · AI 生成，专家定稿</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --ink: #f5f1e8;
+    --gold: #c9a05a;
+    --navy: #0e2a47;
+    --navy-deep: #0a1e33;
+    --dim: rgb(245 241 232 / 62%);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
+    min-width: 320px;
+  }
+  .wrap { position: relative; max-width: 1260px; margin: 0 auto; padding: 0 32px; }
+  .serif { font-family: "Songti SC", "Noto Serif SC", "SimSun", serif; }
+  .num { font-family: Georgia, "Times New Roman", serif; }
+
+  /* ---------- 导航 ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 20; height: 72px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 56px; border-bottom: 1px solid rgb(245 241 232 / 10%);
+    background: rgb(10 30 51 / 88%); backdrop-filter: blur(10px);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 15px; letter-spacing: 3px; white-space: nowrap; }
+  .brand i { display: inline-block; width: 24px; height: 24px; border: 1px solid var(--gold); transform: rotate(45deg); flex: none; }
+  .brand i::after { content: ""; display: block; width: 7px; height: 7px; margin: 7.5px; background: var(--gold); }
+  .nav-links { display: flex; gap: 36px; font-size: 12px; letter-spacing: 2px; color: var(--dim); }
+  .nav-links a { color: inherit; text-decoration: none; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta { border: 1px solid var(--gold); padding: 9px 22px; font-size: 12px; letter-spacing: 2px; color: var(--gold); background: transparent; white-space: nowrap; cursor: pointer; text-decoration: none; display: inline-block; }
+
+  /* ---------- 首屏 ---------- */
+  .hero { min-height: calc(100vh - 72px); display: flex; flex-direction: column; }
+  .hero-main {
+    flex: 1; display: flex; align-items: center; gap: 28px;
+    width: 100%; max-width: 1260px; margin: 0 auto; padding: 36px 32px 0;
+  }
+  .hero-col { flex: 1.12; min-width: 0; }
+  .device-col { flex: .88; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .kicker { display: flex; align-items: center; gap: 14px; font-size: 12px; letter-spacing: 6px; color: var(--gold); margin-bottom: 24px; }
+  .kicker::before { content: ""; width: 48px; height: 1px; background: var(--gold); flex: none; }
+  h1 { font-family: "Songti SC", "Noto Serif SC", "SimSun", serif; font-size: 76px; font-weight: 700; line-height: 1.26; letter-spacing: 9px; }
+  h1 em { font-style: normal; color: var(--gold); }
+  .lede { margin-top: 28px; font-size: 14px; line-height: 2.1; color: var(--dim); letter-spacing: 2px; max-width: 580px; }
+  .actions { display: flex; gap: 24px; margin-top: 30px; align-items: center; flex-wrap: wrap; }
+  .primary { background: var(--gold); color: #0a1e33; border: 0; padding: 15px 36px; font-size: 14px; letter-spacing: 3px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .secondary { background: transparent; color: var(--ink); border: 1px solid rgb(245 241 232 / 30%); padding: 14px 34px; font-size: 14px; letter-spacing: 3px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+
+  /* 印章装置 */
+  .device { position: relative; width: 380px; height: 380px; margin: 0 auto; }
+  .ring { position: absolute; inset: 0; border-radius: 50%; }
+  .ring.ai { border: 1.5px dashed var(--gold); opacity: .9; }
+  .ring.expert { inset: 60px; border: 1.5px solid rgb(245 241 232 / 78%); }
+  .seal {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-8deg);
+    width: 140px; height: 140px; display: grid; place-items: center; align-content: center;
+    border: 2.5px solid var(--gold); border-radius: 8px; color: var(--gold); background: rgb(201 160 90 / 8%);
+  }
+  .seal::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgb(201 160 90 / 55%); border-radius: 5px; }
+  .seal small { font-size: 14px; letter-spacing: 7px; text-indent: 7px; }
+  .seal b { font-size: 36px; font-weight: 800; letter-spacing: 12px; text-indent: 12px; line-height: 1.35; }
+  .seal em { font-style: normal; font-size: 13px; letter-spacing: 9px; text-indent: 9px; opacity: .85; }
+  .node { position: absolute; z-index: 3; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: 4px; }
+  .node i { width: 8px; height: 8px; border-radius: 50%; }
+  .node.ai-node { top: -34px; left: 50%; transform: translateX(-50%); color: var(--gold); }
+  .node.ai-node i { background: var(--gold); box-shadow: 0 0 0 4px rgb(201 160 90 / 20%); }
+  .node.expert-node { bottom: -34px; left: 50%; transform: translateX(-50%); color: var(--ink); }
+  .node.expert-node i { background: var(--ink); box-shadow: 0 0 0 4px rgb(245 241 232 / 16%); }
+  .flow-note { position: absolute; top: 50%; left: -88px; transform: translateY(-50%); font-size: 11px; letter-spacing: 2px; color: rgb(245 241 232 / 45%); writing-mode: vertical-rl; }
+  .flow-note.right { left: auto; right: -88px; }
+
+  .stats {
+    flex: none; display: flex; align-items: flex-start; justify-content: flex-end; gap: 80px;
+    padding: 20px 56px 26px; border-top: 1px solid rgb(245 241 232 / 14%);
+  }
+  .stats div { text-align: right; }
+  .stats strong { display: block; font-size: 34px; font-weight: 400; color: var(--ink); }
+  .stats span { display: block; margin-top: 9px; font-size: 12px; letter-spacing: 4px; color: rgb(245 241 232 / 55%); }
+
+  /* ---------- 区块通用 ---------- */
+  section { padding: 96px 0; border-top: 1px solid rgb(245 241 232 / 8%); }
+  .sec-kicker { display: flex; align-items: center; gap: 14px; font-size: 11px; letter-spacing: 5px; color: var(--gold); margin-bottom: 18px; }
+  .sec-kicker::before { content: ""; width: 40px; height: 1px; background: var(--gold); }
+  .sec-title { font-family: "Songti SC", "Noto Serif SC", "SimSun", serif; font-size: 38px; font-weight: 700; letter-spacing: 4px; margin-bottom: 14px; }
+  .sec-desc { font-size: 13px; line-height: 2.1; color: var(--dim); letter-spacing: 1px; max-width: 720px; }
+
+  /* ---------- 工作方式 ---------- */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 56px; }
+  .step { padding: 0 36px; border-left: 1px solid rgb(245 241 232 / 14%); }
+  .step:first-child { border-left: 0; padding-left: 0; }
+  .step .idx { font-size: 44px; color: var(--gold); line-height: 1; }
+  .step h3 { margin: 22px 0 12px; font-size: 18px; letter-spacing: 3px; }
+  .step p { font-size: 12px; line-height: 2.1; color: var(--dim); letter-spacing: 1px; }
+
+  /* ---------- 能力体系 ---------- */
+  .caps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-top: 56px; background: rgb(245 241 232 / 10%); border: 1px solid rgb(245 241 232 / 10%); }
+  .cap { padding: 30px 26px; background: rgb(14 42 71 / 88%); min-height: 150px; }
+  .cap .idx { font-size: 12px; color: var(--gold); letter-spacing: 2px; }
+  .cap h3 { margin: 16px 0 10px; font-size: 16px; letter-spacing: 2px; }
+  .cap p { font-size: 11px; line-height: 2; color: var(--dim); letter-spacing: 1px; }
+
+  /* ---------- 信任机制 ---------- */
+  .trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 56px; }
+  .trust-item { border: 1px solid rgb(245 241 232 / 12%); padding: 34px 30px; }
+  .trust-item .idx { font-size: 12px; color: var(--gold); letter-spacing: 3px; }
+  .trust-item h3 { margin: 18px 0 12px; font-size: 17px; letter-spacing: 2px; }
+  .trust-item p { font-size: 12px; line-height: 2.1; color: var(--dim); letter-spacing: 1px; }
+
+  /* ---------- 结尾 CTA ---------- */
+  .closing { text-align: center; padding: 120px 0; }
+  .closing h2 { font-family: "Songti SC", "Noto Serif SC", "SimSun", serif; font-size: 46px; font-weight: 700; letter-spacing: 5px; line-height: 1.4; }
+  .closing h2 em { font-style: normal; color: var(--gold); }
+  .closing p { margin: 22px auto 0; font-size: 13px; line-height: 2.1; color: var(--dim); letter-spacing: 2px; max-width: 620px; }
+  .closing .actions { justify-content: center; margin-top: 36px; }
+  footer { border-top: 1px solid rgb(245 241 232 / 8%); padding: 30px 0 36px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  footer span { font-size: 11px; letter-spacing: 2px; color: rgb(245 241 232 / 40%); }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 1100px) {
+    h1 { font-size: 58px; letter-spacing: 6px; }
+    .device { width: 300px; height: 300px; }
+    .ring.expert { inset: 47px; }
+    .seal { width: 112px; height: 112px; }
+    .seal b { font-size: 28px; letter-spacing: 10px; }
+    .flow-note { left: -60px; }
+    .flow-note.right { right: -60px; }
+    .caps { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 820px) {
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    .hero-main { flex-direction: column; gap: 36px; padding-top: 40px; text-align: center; }
+    .hero-col { text-align: center; }
+    .kicker, .actions { justify-content: center; }
+    .kicker::before { display: none; }
+    .lede { margin-left: auto; margin-right: auto; }
+    .device { width: 260px; height: 260px; }
+    .ring.expert { inset: 40px; }
+    .seal { width: 100px; height: 100px; }
+    .seal b { font-size: 24px; }
+    .seal small { font-size: 11px; }
+    .seal em { font-size: 11px; }
+    .flow-note { display: none; }
+    .node.ai-node { top: -30px; }
+    .node.expert-node { bottom: -30px; }
+    .stats { justify-content: center; gap: 40px; padding: 18px 24px 22px; }
+    .stats strong { font-size: 26px; }
+    .stats span { font-size: 11px; }
+    section { padding: 64px 0; }
+    .steps { grid-template-columns: 1fr; gap: 34px; margin-top: 40px; }
+    .step { border-left: 0; padding-left: 0; }
+    .trust-grid { grid-template-columns: 1fr; margin-top: 40px; }
+    .closing h2 { font-size: 32px; }
+  }
+  @media (max-width: 520px) {
+    h1 { font-size: 42px; }
+    .lede { font-size: 13px; }
+    .actions { flex-direction: column; }
+    .caps { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+    .stats strong { font-size: 22px; }
+    .brand { font-size: 13px; letter-spacing: 1px; }
+    .nav-cta { padding: 8px 14px; }
+  }
+</style>
+</head>
+<body>
+  <nav>
+    <div class="brand"><i></i>AIHealth 装备健康管理平台</div>
+    <div class="nav-links"><a href="#workflow">工作方式</a><a href="#capabilities">能力</a><a href="#trust">可信机制</a><a href="#contact">联系</a></div>
+    <a class="nav-cta" href="index.html">预约演示</a>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-main">
+      <div class="hero-col">
+        <div class="kicker">AI 生成 · 专家协同</div>
+        <h1>让 AI 起草<br>让<em>专家定稿</em></h1>
+        <p class="lede">平台生成评估、诊断与报告草稿，把证据摆到专家面前；签章之后的结论，才是一份交付。</p>
+        <div class="actions">
+          <a class="primary" href="index.html">预约演示</a>
+          <a class="secondary" href="#workflow">了解工作方式</a>
+        </div>
+      </div>
+      <div class="device-col">
+        <div class="device">
+          <div class="ring ai"></div>
+          <div class="ring expert"></div>
+          <div class="seal"><small>专家</small><b>可信</b><em>签章</em></div>
+          <div class="node ai-node"><i></i>AI 生成</div>
+          <div class="node expert-node"><i></i>专家协同</div>
+          <span class="flow-note">起草 · 附证据与置信度</span>
+          <span class="flow-note right">复核 · 修正 · 签章</span>
+        </div>
+      </div>
+    </div>
+    <div class="stats">
+      <div><strong class="num">40+</strong><span>在管装备</span></div>
+      <div><strong class="num">50,000+</strong><span>遥测点接入</span></div>
+      <div><strong class="num">100%</strong><span>报告经专家签章</span></div>
+    </div>
+  </header>
+
+  <section id="workflow">
+    <div class="wrap">
+      <div class="sec-kicker">工作方式</div>
+      <h2 class="sec-title">三步，让每一份结论有人负责</h2>
+      <p class="sec-desc">车载遥测与人工多模态上报汇入平台，AI 负责起草，专家负责定稿，签章即交付。</p>
+      <div class="steps">
+        <div class="step">
+          <div class="idx num">01</div>
+          <h3>AI 起草</h3>
+          <p>遥测、诊断与寿命预测数据汇入，AI 生成健康评估与诊断草稿，逐条附上证据与置信度。</p>
+        </div>
+        <div class="step">
+          <div class="idx num">02</div>
+          <h3>专家复核</h3>
+          <p>专家对照证据逐项确认或修正，可信提示标明 AI 结论的边界与依据，复核不缺席。</p>
+        </div>
+        <div class="step">
+          <div class="idx num">03</div>
+          <h3>签章交付</h3>
+          <p>签章后的报告进入交付与维修闭环，每份结论可追溯到人、数据与判断依据。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="capabilities">
+    <div class="wrap">
+      <div class="sec-kicker">能力体系</div>
+      <h2 class="sec-title">覆盖装备健康管理全链路</h2>
+      <p class="sec-desc">从数据接入到维修闭环，AI 在各环节生成草稿，专家在关键节点把关签章。</p>
+      <div class="caps">
+        <div class="cap"><div class="idx">01</div><h3>数据治理</h3><p>遥测与人工多模态统一接入，数据质量可评估、可追溯。</p></div>
+        <div class="cap"><div class="idx">02</div><h3>状态监测</h3><p>装备运行指标实时监测，异常趋势自动标注。</p></div>
+        <div class="cap"><div class="idx">03</div><h3>健康评估</h3><p>AI 评分与人工确认结合，评估结果附置信度。</p></div>
+        <div class="cap"><div class="idx">04</div><h3>故障诊断</h3><p>诊断规则与证据并陈，结论经专家确认后生效。</p></div>
+        <div class="cap"><div class="idx">05</div><h3>寿命预测</h3><p>剩余寿命与置信区间，供维护计划参考。</p></div>
+        <div class="cap"><div class="idx">06</div><h3>预警中心</h3><p>风险提前预警，工单确认后进入处置流程。</p></div>
+        <div class="cap"><div class="idx">07</div><h3>维修保障</h3><p>工单、备件与修后验证闭环，反馈沉淀为知识。</p></div>
+        <div class="cap"><div class="idx">08</div><h3>知识中心</h3><p>检查要点与维修反馈经人工审核后入库。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="trust">
+    <div class="wrap">
+      <div class="sec-kicker">可信机制</div>
+      <h2 class="sec-title">AI 的结论，专家的责任</h2>
+      <p class="sec-desc">平台不替代专家判断，而是把 AI 的每一份草稿做成可复核、可修正、可追溯的依据。</p>
+      <div class="trust-grid">
+        <div class="trust-item">
+          <div class="idx">EVIDENCE</div>
+          <h3>证据链可追溯</h3>
+          <p>每条结论挂接数据批次、工况与人工记录，双击即可回到原始依据。</p>
+        </div>
+        <div class="trust-item">
+          <div class="idx">CONFIDENCE</div>
+          <h3>置信度透明</h3>
+          <p>AI 结论公开置信度与适用边界，低置信度结论强制专家复核。</p>
+        </div>
+        <div class="trust-item">
+          <div class="idx">REVIEW</div>
+          <h3>人工复核不缺席</h3>
+          <p>专家确认、修正或退回；未签章的报告不进入交付。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="closing">
+    <div class="wrap">
+      <h2>把结论交给 AI<br>把<em>签章留给专家</em></h2>
+      <p>预约现场演示，体验从遥测接入到专家签章交付的完整闭环。</p>
+      <div class="actions">
+        <a class="primary" href="index.html">预约演示</a>
+        <a class="secondary" href="#capabilities">查看能力体系</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;width:100%;">
+      <span>AIHealth 装备健康管理平台 · 本地演示系统</span>
+      <span>演示数据 · 数据不出网</span>
+    </div>
+  </footer>
+</body>
+</html>

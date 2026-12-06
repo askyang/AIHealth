@@ -35,6 +35,8 @@ export const router = createRouter({
   history: historyModeForProtocol(window.location.protocol) === 'hash' ? createWebHashHistory() : createWebHistory(),
   routes: [
     { path: '/', name: 'dashboard', component: DashboardView },
+    // 官网 landing.html「预约演示」经 index.html 进入时（history 模式），重定向回主页
+    { path: '/index.html', redirect: '/' },
     { path: '/equipment', name: 'equipment', component: EquipmentView },
     { path: '/data', name: 'data', component: DataGovernanceView },
     { path: '/monitoring', name: 'monitoring', component: MonitoringView },
