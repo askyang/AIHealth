@@ -12,7 +12,7 @@
     "dev": "vite",
     "build": "vite build",
     "test": "/usr/local/bin/node --experimental-strip-types --test tests/*.test.ts",
-    "package:windows": "npm run build && electron-packager . AIHealth --platform=win32 --arch=x64 --out=release --overwrite --asar --prune=true --ignore=\"^/(src|tests|docx|release|node_modules|\\.git|\\.openai)(/|$)\""
+    "package:windows": "npm run build && electron-packager . AIHealth --platform=win32 --arch=x64 --out=release --overwrite --asar --prune=true --ignore=\"^/(src|tests|docx|release|node_modules|data|scripts|\\.git|\\.openai|\\.oil-ui|\\.claude)(/|$)|^/landing\\.html$\" && mv release/AIHealth-win32-x64 release/AIHealth-v1.3-win32-x64"
   },
   "dependencies": {
     "pinia": "^4.1.0",
